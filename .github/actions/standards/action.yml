@@ -1,0 +1,37 @@
+name: Repository standards
+description: Check repository policy, workflow syntax, changed commits and the Actions lock.
+
+runs:
+  using: composite
+  steps:
+    - name: Install checksum-verified tools in the runner temporary directory
+      shell: bash
+      id: setup
+      run: |
+        set -euo pipefail
+        tools=$(mktemp -d "$RUNNER_TEMP/standards.XXXXXXXX")
+        bash "$GITHUB_ACTION_PATH/install.sh" "$tools"
+        echo "tools=$tools" >> "$GITHUB_OUTPUT"
+    - name: Check repository standards and workflow syntax
+      shell: bash
+      env:
+        TOOLS: ${{ steps.setup.outputs.tools }}
+      run: |
+        "$TOOLS/venv/bin/python" -I -B "$GITHUB_ACTION_PATH/test_standards.py"
+        "$TOOLS/venv/bin/python" -I "$GITHUB_ACTION_PATH/standards.py" --actionlint "$TOOLS/actionlint"
+    - name: Scan the changed commits with Gitleaks
+      shell: bash
+      env:
+        TOOLS: ${{ steps.setup.outputs.tools }}
+      run: |
+        set -euo pipefail
+        commits=$(python3 -I "$GITHUB_ACTION_PATH/commits.py")
+        "$TOOLS/gitleaks" git --no-banner --redact --ignore-gitleaks-allow \
+          --config "$GITHUB_ACTION_PATH/gitleaks.toml" --gitleaks-ignore-path "$TOOLS" \
+          --log-opts="--diff-merges=first-parent $commits" .
+    - name: Verify direct and transitive Actions dependencies
+      shell: bash
+      env:
+        TOOLS: ${{ steps.setup.outputs.tools }}
+        GH_TOKEN: ${{ github.token }}
+      run: '"$TOOLS/gh-actions-lock" --verify --no-interactive'

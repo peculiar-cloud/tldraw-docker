@@ -2,6 +2,14 @@
 
 ## Local Development
 
+Use Node 26 from `.node-version` and the pnpm version in `package.json`.
+Install Lefthook and Gitleaks on your PATH, then run `lefthook install`.
+In an existing clone, check `git config --local --get core.hooksPath`. If it
+points to `.husky/_`, run `git config --local --unset core.hooksPath` before
+installing Lefthook. The hook checks staged files and scans them for secrets.
+Use `pnpm fix` for Biome fixes. ESLint also checks React compiler constraints
+and type-aware Fastify promises.
+
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev
@@ -14,11 +22,7 @@ The Vite dev server runs on `http://localhost:5757` and proxies API calls to the
 Run the same checks used by pull requests:
 
 ```sh
-pnpm lint
-pnpm format:check
-pnpm typecheck
-pnpm test
-pnpm build
+pnpm verify
 docker build -t tldraw-docker:local .
 ```
 
@@ -27,3 +31,8 @@ docker build -t tldraw-docker:local .
 Renovate keeps pnpm dependencies, GitHub Actions, Docker base images, and Compose references up to date. The tldraw SDK packages are grouped so `tldraw`, `@tldraw/sync`, `@tldraw/sync-core`, and `@tldraw/assets` move together.
 
 Stable tldraw SDK updates may be automerged after CI passes, including major releases, so matching container tags can be published without a manual release step.
+
+The container jobs use the same checksum-pinned Trivy CLI. Review the Linux
+x64 archive and SHA-256 in `.github/scripts/scan-image.sh` together against
+the upstream release. The build fails if verification fails or the scanner
+finds a fixable critical issue. Both scans must stay enabled.

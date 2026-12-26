@@ -72,6 +72,7 @@ test('two people in a room see each other draw', async ({ browser }) => {
 
 test('a drawing survives the container restarting', async ({ browser }) => {
   const container = process.env.E2E_CONTAINER
+  // biome-ignore lint/suspicious/noSkippedTests: Restart coverage needs a named local container.
   test.skip(!container, 'set E2E_CONTAINER to the container to restart')
 
   const room = uniqueRoom('restart')

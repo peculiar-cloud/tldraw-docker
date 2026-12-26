@@ -1,0 +1,56 @@
+name: Workflow lint
+
+# Local copy of the v4.1 gate. Keep action pins up to date with Renovate.
+on:
+  workflow_call:
+    inputs:
+      persona:
+        description: "zizmor auditing persona: regular, pedantic, or auditor."
+        required: false
+        type: string
+        default: regular
+      min-severity:
+        description: "Lowest severity that is reported: informational, low, medium, high."
+        required: false
+        type: string
+        default: low
+
+# Nothing here writes anything; the job grants its own read scope.
+permissions: {}
+
+jobs:
+  zizmor:
+    name: zizmor
+    runs-on: blacksmith-2vcpu-ubuntu-2604
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Without this, the job token stays in .git/config where any later
+          # step can read it. Nothing here pushes, so drop it.
+          persist-credentials: false
+          # Gitleaks scans the event's commit range, including intermediate commits.
+          fetch-depth: 0
+
+      # Resolve the action at this workflow's own SHA, even in a different caller.
+      - name: Repository policy, actionlint, Gitleaks and Actions lock
+        uses: $/.github/actions/standards
+
+      # advanced-security: false is required. The action defaults to uploading
+      # SARIF to the security tab, which needs GitHub Advanced Security and so
+      # fails on a private repo. Annotations need only `contents: read`, and are
+      # mutually exclusive with the SARIF path.
+      - name: Run zizmor
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          advanced-security: false
+          annotations: true
+          # Set explicitly rather than inherited. The action defaults this to
+          # true, and the online audits are what catch ref-version-mismatch, so
+          # the gate's strength would otherwise depend on an upstream default
+          # that could change without us noticing.
+          online-audits: true
+          persona: ${{ inputs.persona }}
+          min-severity: ${{ inputs.min-severity }}

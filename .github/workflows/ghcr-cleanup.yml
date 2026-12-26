@@ -18,9 +18,11 @@ on:
         required: false
         default: "7"
 
-permissions:
-  contents: read
-  packages: write
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 env:
   PACKAGE_OWNER: Peculiar-Cloud
@@ -30,6 +32,11 @@ env:
 
 jobs:
   cleanup:
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
     name: Delete stale GHCR versions
     runs-on: ubuntu-latest
     steps:

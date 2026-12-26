@@ -5,8 +5,7 @@
     ":dependencyDashboard",
     ":semanticCommits",
     ":enableVulnerabilityAlerts",
-    ":rebaseStalePrs",
-    "customManagers:biomeVersions"
+    ":rebaseStalePrs"
   ],
   "timezone": "America/New_York",
   "minimumReleaseAge": "7 days",
@@ -44,10 +43,10 @@
       "automerge": true
     },
     {
-      "description": "Majors auto-merge, but only behind the full CI gate and a 14-day soak. `ignoreTests` is false, so Renovate merges only once the branch's status checks are green; a major whose CI fails simply stays open, labelled and assigned, and that failure is the human-review hook. `assignAutomerge` is required for that visibility: it defaults to false, which makes Renovate suppress assignees on any PR it intends to automerge and apply them only once checks have failed, so without it the assignment above would silently never happen. Note the corollary of the CI gate: in a repo with no CI checks at all there is nothing to gate on and the major merges unreviewed, so a repo that needs review must have a check that can fail.",
+      "description": "Group majors by manager on the monthly schedule. Later rules isolate sensitive upgrades for review.",
       "matchUpdateTypes": ["major"],
-      "groupName": "all major dependencies",
-      "groupSlug": "major",
+      "groupName": "{{{manager}}} major dependencies",
+      "groupSlug": "{{{manager}}}-majors",
       "schedule": ["every 4 weeks on tuesday"],
       "automerge": true,
       "labels": ["dependencies", "major", "breaking-change"],
@@ -85,28 +84,220 @@
       "pinDigests": false
     },
     {
-      "description": "Exempt pin, pinDigest and digest updates from the release-age gate. A pin adopts nothing new: it records the version already resolved and running. A digest refresh follows a tag that is already pinned and trusted (e.g. actions/checkout@v6), so it needs no supply-chain soak. Critically, a moving tag's digest can never age in at all, because each upstream move resets the clock, so without this the digest PR would sit open forever and rebase on every push to the default branch.",
+      "description": "Pins and moving digests do not have a stable release date.",
       "matchUpdateTypes": ["pin", "pinDigest", "digest"],
       "minimumReleaseAge": "0 days"
     },
     {
-      "description": "Digest and SHA pins are mechanical and low-risk, so automerge them behind CI: this clears the one-time pinDigests wave and stops ongoing digest updates piling up as open PRs.",
+      "description": "Allow routine pins behind CI. The action and workflow rules below take precedence.",
       "matchUpdateTypes": ["pin", "pinDigest", "digest"],
       "automerge": true,
       "labels": ["dependencies", "pin", "automerge"]
     },
     {
-      "description": "Batch recurring digest refreshes into one self-merging PR on the biweekly cadence. A pinned action's major tag (e.g. actions/checkout@v6) moves whenever upstream ships a patch, and unbatched each move raises a separate digest PR that rebases and re-runs CI on every push until it merges. The one-time pin/pinDigest wave stays immediate; only recurring refreshes are scheduled.",
+      "description": "Batch recurring digest refreshes. Keep action changes separate for review.",
       "matchUpdateTypes": ["digest"],
-      "groupName": "digest refreshes",
+      "groupName": "container digest refreshes",
       "groupSlug": "digest-refreshes",
       "schedule": ["every 2 weeks on monday"]
     },
     {
-      "matchDepTypes": ["devDependencies"],
+      "matchDepNames": ["@biomejs/biome"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "description": "A formatter change must not block application updates.",
+      "groupName": "Biome tooling",
+      "groupSlug": "biome"
+    },
+    {
+      "matchPackageNames": ["typescript", "@types/**"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "TypeScript and declarations",
+      "groupSlug": "typescript"
+    },
+    {
+      "matchPackageNames": [
+        "wrangler",
+        "miniflare",
+        "workerd",
+        "@cloudflare/**",
+        "@astrojs/cloudflare"
+      ],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "Cloudflare tooling",
+      "groupSlug": "cloudflare"
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["action", "workflow"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "GitHub Actions",
+      "groupSlug": "actions"
+    },
+    {
+      "matchPackageNames": [
+        "better-auth",
+        "@better-auth/**",
+        "@auth/**",
+        "next-auth",
+        "jose",
+        "otpauth",
+        "@simplewebauthn/**",
+        "passport",
+        "openid-client",
+        "@clerk/**",
+        "@supabase/auth-js",
+        "jsonwebtoken"
+      ],
       "matchUpdateTypes": ["major"],
-      "automerge": true,
-      "labels": ["dependencies", "dev", "automerge"]
+      "automerge": false,
+      "labels": ["dependencies", "review-required"],
+      "assignees": ["peculiar-cloud-git"],
+      "groupName": "identity majors",
+      "groupSlug": "identity-majors"
+    },
+    {
+      "matchPackageNames": [
+        "stripe",
+        "@stripe/**",
+        "@paypal/**",
+        "braintree",
+        "square",
+        "@paddle/**"
+      ],
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "labels": ["dependencies", "review-required"],
+      "assignees": ["peculiar-cloud-git"],
+      "groupName": "payments majors",
+      "groupSlug": "payments-majors"
+    },
+    {
+      "matchPackageNames": [
+        "drizzle-kit",
+        "drizzle-orm",
+        "better-sqlite3",
+        "sqlite3",
+        "prisma",
+        "@prisma/**",
+        "typeorm",
+        "knex",
+        "pg",
+        "postgres",
+        "mysql2",
+        "@libsql/**",
+        "sequelize"
+      ],
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "labels": ["dependencies", "review-required"],
+      "assignees": ["peculiar-cloud-git"],
+      "groupName": "database majors",
+      "groupSlug": "database-majors"
+    },
+    {
+      "matchPackageNames": [
+        "@sentry/**",
+        "@opentelemetry/**",
+        "posthog-js",
+        "@posthog/**",
+        "@datadog/**",
+        "@analytics/**"
+      ],
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "labels": ["dependencies", "review-required"],
+      "assignees": ["peculiar-cloud-git"],
+      "groupName": "telemetry majors",
+      "groupSlug": "telemetry-majors"
+    },
+    {
+      "matchPackageNames": [
+        "wrangler",
+        "workerd",
+        "miniflare",
+        "@cloudflare/**",
+        "@astrojs/cloudflare",
+        "terraform",
+        "opentofu",
+        "aws-cdk",
+        "aws-cdk-lib",
+        "@pulumi/**",
+        "serverless"
+      ],
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "labels": ["dependencies", "review-required"],
+      "assignees": ["peculiar-cloud-git"],
+      "groupName": "deployment majors",
+      "groupSlug": "deployment-majors"
+    },
+    {
+      "matchManagers": [
+        "terraform",
+        "terraform-version",
+        "dockerfile",
+        "docker-compose",
+        "helm-values"
+      ],
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "labels": ["dependencies", "review-required"],
+      "assignees": ["peculiar-cloud-git"],
+      "groupName": "infrastructure majors",
+      "groupSlug": "infrastructure-majors"
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["action", "workflow", "uses-with", "container", "service", "docker"],
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "labels": ["dependencies", "review-required"],
+      "assignees": ["peculiar-cloud-git"],
+      "groupName": "action majors",
+      "groupSlug": "actions-majors"
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["action", "workflow"],
+      "matchUpdateTypes": ["pin", "pinDigest", "digest"],
+      "automerge": false,
+      "labels": ["dependencies", "review-required"],
+      "assignees": ["peculiar-cloud-git"],
+      "groupName": "action pins",
+      "groupSlug": "action-pins"
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["action", "workflow"],
+      "matchPackageNames": [
+        "1password/**",
+        "docker/**",
+        "cloudflare/**",
+        "aws-actions/**",
+        "hashicorp/**",
+        "opentofu/**",
+        "actions/create-github-app-token",
+        "actions/attest*"
+      ],
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": false,
+      "labels": ["dependencies", "review-required"],
+      "assignees": ["peculiar-cloud-git"],
+      "groupName": "privileged actions",
+      "groupSlug": "privileged-actions"
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["action", "workflow"],
+      "matchFileNames": [
+        ".github/workflows/{*deploy*,*publish*,*secrets*,*release*,*docker*,*container*,*terraform*,*migrate*,*export*,*monitor*}.y*ml"
+      ],
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": false,
+      "labels": ["dependencies", "review-required"],
+      "assignees": ["peculiar-cloud-git"],
+      "groupName": "privileged actions",
+      "groupSlug": "privileged-actions"
     },
     {
       "description": "Suppress the Playwright image as a docker dependency. The built-in github-actions manager also extracts a `container:`/`services:` image with the docker datasource, so without this the same tag becomes two dependencies: the npm-backed one from the customManager, and a plain docker one that could bump the image alone and reintroduce the browser-version mismatch the customManager exists to prevent. pinDigests is disabled here too, because a @sha256 suffix left attached would never be refreshed once the dependency is disabled, letting the visible tag move while Docker kept selecting the old image. THIS RULE MUST STAY LAST. Renovate merges matching packageRules in declaration order, so the earlier matchDatasources:[docker] and matchManagers:[github-actions] rules both set pinDigests:true and would override it from any earlier position. The image must never carry a digest.",
@@ -128,6 +319,16 @@
       "description": "Keep TypeScript within the range supported by typescript-eslint.",
       "matchPackageNames": ["typescript"],
       "allowedVersions": "<6.1.0"
+    },
+    {
+      "description": "The image scanner runs during registry publication. Review all CLI and checksum changes.",
+      "matchDatasources": ["github-release-attachments"],
+      "matchPackageNames": ["aquasecurity/trivy"],
+      "groupName": "Trivy CLI",
+      "groupSlug": "trivy-cli",
+      "automerge": false,
+      "labels": ["dependencies", "review-required"],
+      "assignees": ["peculiar-cloud-git"]
     }
   ],
   "lockFileMaintenance": {
@@ -145,7 +346,9 @@
     "reviewers": ["peculiar-cloud-git"],
     "minimumReleaseAge": "0 days",
     "schedule": ["at any time"],
-    "automerge": true
+    "description": [
+      "Open security fixes immediately. Do not force automerge here. An explicit value overrides the matching package review policy."
+    ]
   },
   "postUpdateOptions": ["gomodTidy", "npmDedupe"],
   "rangeStrategy": "bump",
@@ -162,6 +365,17 @@
       "depNameTemplate": "@playwright/test",
       "datasourceTemplate": "npm",
       "versioningTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "description": "Update the Trivy archive and its SHA-256 digest together.",
+      "managerFilePatterns": ["/^\\.github/scripts/scan-image\\.sh$/"],
+      "matchStrings": [
+        "version=(?<currentValue>v\\d+\\.\\d+\\.\\d+)\\nsha256=(?<currentDigest>[a-f0-9]{64})"
+      ],
+      "depNameTemplate": "aquasecurity/trivy",
+      "datasourceTemplate": "github-release-attachments",
+      "versioningTemplate": "semver-coerced"
     }
   ]
 }
