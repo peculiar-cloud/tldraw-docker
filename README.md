@@ -155,6 +155,14 @@ gh attestation verify oci://ghcr.io/peculiar-cloud/tldraw-docker:latest \
 
 ## Local Development
 
+Use Node 26 from `.node-version` and the pnpm version in `package.json`.
+Install Lefthook and Gitleaks on your PATH, then run `lefthook install`.
+In an existing clone, check `git config --local --get core.hooksPath`. If it
+points to `.husky/_`, run `git config --local --unset core.hooksPath` before
+installing Lefthook. The hook checks staged files and scans them for secrets.
+Use `pnpm fix` for Biome fixes. ESLint also checks React compiler constraints
+and type-aware Fastify promises.
+
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev
@@ -165,11 +173,7 @@ The client runs on `http://localhost:5757` and proxies API calls to the server o
 Run checks:
 
 ```sh
-pnpm lint
-pnpm format:check
-pnpm typecheck
-pnpm test
-pnpm build
+pnpm verify
 docker build -t tldraw-docker:local .
 ```
 

@@ -5,18 +5,16 @@ name: CI
 on:
   pull_request:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
-
 jobs:
   app:
+    permissions:
+      contents: read
     name: App checks
     runs-on: blacksmith-2vcpu-ubuntu-2604
     timeout-minutes: 15
@@ -32,17 +30,14 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26
-          cache: pnpm
+          node-version-file: .node-version
+          package-manager-cache: false
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
       - name: Lint
         run: pnpm lint
-
-      - name: Format check
-        run: pnpm format:check
 
       - name: Typecheck
         run: pnpm typecheck
@@ -54,6 +49,8 @@ jobs:
         run: pnpm build
 
   container:
+    permissions:
+      contents: read
     name: Container checks
     runs-on: blacksmith-2vcpu-ubuntu-2604
     timeout-minutes: 15
@@ -124,8 +121,8 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26
-          cache: pnpm
+          node-version-file: .node-version
+          package-manager-cache: false
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -147,3 +144,8 @@ jobs:
             docker logs "$E2E_CONTAINER"
             exit 1
           fi
+
+  workflow-lint:
+    permissions:
+      contents: read
+    uses: $/.github/workflows/reusable-workflow-lint.yml

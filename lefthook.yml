@@ -1,0 +1,12 @@
+assert_lefthook_installed: true
+pre-commit:
+  commands:
+    gitleaks:
+      run: gitleaks git --staged --no-banner --redact
+    staged-files:
+      # Preserve worktree isolation when formatting partially staged files.
+      run: pnpm exec lint-staged --no-stash
+pre-push:
+  commands:
+    verify:
+      run: pnpm verify
