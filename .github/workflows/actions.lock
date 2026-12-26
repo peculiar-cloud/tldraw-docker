@@ -6,14 +6,12 @@ workflows:
     '.github/workflows/ci.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
-        - 'aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25'
         - 'docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc'
         - 'docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069'
         - 'pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115'
     '.github/workflows/container.yml':
         - 'actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8'
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
-        - 'aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25'
         - 'docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc'
         - 'docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550'
         - 'docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302'
@@ -39,24 +37,9 @@ dependencies:
         commit: 'sha1-508db95dd578ae2727ebd6217d5ba78e4fbda05d'
         owner_id: 44036562
         repo_id: 760701061
-    'actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae':
-        ref: 'v5.0.5'
-        commit: 'sha1-27d5ce7f107fe9357f9df03efb73ab90386fccae'
-        owner_id: 44036562
-        repo_id: 215566462
-    'actions/cache@9255dc7a253b0ccc959486e2bca901246202afeb':
-        ref: 'v5.0.1'
-        commit: 'sha1-9255dc7a253b0ccc959486e2bca901246202afeb'
-        owner_id: 44036562
-        repo_id: 215566462
     'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1':
         ref: 'v7.0.1'
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
-        owner_id: 44036562
-        repo_id: 197814629
-    'actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8':
-        ref: 'v6.0.1'
-        commit: 'sha1-8e8c483db84b4bee98b60c0593521ed34d9990e8'
         owner_id: 44036562
         repo_id: 197814629
     'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce':
@@ -64,22 +47,6 @@ dependencies:
         commit: 'sha1-8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
         owner_id: 44036562
         repo_id: 189476904
-    'aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514':
-        ref: 'v0.2.6'
-        commit: 'sha1-3fb12ec12f41e471780db15c232d5dd185dcb514'
-        owner_id: 12783832
-        repo_id: 869952525
-        uses:
-            - 'actions/cache@9255dc7a253b0ccc959486e2bca901246202afeb'
-            - 'actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8'
-    'aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25':
-        ref: 'v0.36.0'
-        commit: 'sha1-ed142fd0673e97e23eac54620cfb913e5ce36c25'
-        owner_id: 12783832
-        repo_id: 268833180
-        uses:
-            - 'actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae'
-            - 'aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514'
     'docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc':
         ref: 'v7.4.0'
         commit: 'sha1-c3c9e263c25d99ce0380d002d59b67737d91b0dc'

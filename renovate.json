@@ -319,6 +319,16 @@
       "description": "Keep TypeScript within the range supported by typescript-eslint.",
       "matchPackageNames": ["typescript"],
       "allowedVersions": "<6.1.0"
+    },
+    {
+      "description": "The image scanner runs during registry publication. Review all CLI and checksum changes.",
+      "matchDatasources": ["github-release-attachments"],
+      "matchPackageNames": ["aquasecurity/trivy"],
+      "groupName": "Trivy CLI",
+      "groupSlug": "trivy-cli",
+      "automerge": false,
+      "labels": ["dependencies", "review-required"],
+      "assignees": ["peculiar-cloud-git"]
     }
   ],
   "lockFileMaintenance": {
@@ -355,6 +365,17 @@
       "depNameTemplate": "@playwright/test",
       "datasourceTemplate": "npm",
       "versioningTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "description": "Update the Trivy archive and its SHA-256 digest together.",
+      "managerFilePatterns": ["/^\\.github/scripts/scan-image\\.sh$/"],
+      "matchStrings": [
+        "version=(?<currentValue>v\\d+\\.\\d+\\.\\d+)\\nsha256=(?<currentDigest>[a-f0-9]{64})"
+      ],
+      "depNameTemplate": "aquasecurity/trivy",
+      "datasourceTemplate": "github-release-attachments",
+      "versioningTemplate": "semver-coerced"
     }
   ]
 }

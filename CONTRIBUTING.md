@@ -31,3 +31,8 @@ docker build -t tldraw-docker:local .
 Renovate keeps pnpm dependencies, GitHub Actions, Docker base images, and Compose references up to date. The tldraw SDK packages are grouped so `tldraw`, `@tldraw/sync`, `@tldraw/sync-core`, and `@tldraw/assets` move together.
 
 Stable tldraw SDK updates may be automerged after CI passes, including major releases, so matching container tags can be published without a manual release step.
+
+The container jobs use the same checksum-pinned Trivy CLI. Review the Linux
+x64 archive and SHA-256 in `.github/scripts/scan-image.sh` together against
+the upstream release. The build fails if verification fails or the scanner
+finds a fixable critical issue. Both scans must stay enabled.

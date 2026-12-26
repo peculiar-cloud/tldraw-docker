@@ -72,13 +72,9 @@ jobs:
           tags: tldraw-docker:ci
 
       - name: Scan image
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          image-ref: tldraw-docker:ci
-          format: table
-          severity: CRITICAL
-          ignore-unfixed: true
-          exit-code: "1"
+        env:
+          IMAGE: tldraw-docker:ci
+        run: bash .github/scripts/scan-image.sh "$IMAGE"
 
       # Health alone once passed while every websocket upgrade got a 500, so
       # the image must also accept one (101 Switching Protocols), the way the
