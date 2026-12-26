@@ -19,13 +19,17 @@ HEAD = "b" * 40
 
 class Standards(unittest.TestCase):
     def test_change_ranges(self):
-        pr = {"pull_request": {"base": {"sha": SHA}, "head": {"sha": HEAD}}}
-        self.assertEqual(commits(pr, "f" * 40), f"{SHA}..{HEAD}")
-        self.assertEqual(commits({"before": SHA}, HEAD), f"{SHA}..{HEAD}")
-        self.assertEqual(commits({}, HEAD), "-1 " + HEAD)
-        self.assertEqual(commits({"created": True, "before": "0" * 40}, HEAD), HEAD)
-        with self.assertRaises(ValueError):
-            commits({"before": "--all"}, HEAD)
+        for length in (40, 64):
+            base, head = "a" * length, "b" * length
+            pr = {"pull_request": {"base": {"sha": base}, "head": {"sha": head}}}
+            self.assertEqual(commits(pr, "f" * length), f"{base}..{head}")
+            self.assertEqual(commits({"before": base}, head), f"{base}..{head}")
+            self.assertEqual(commits({}, head), "-1 " + head)
+            self.assertEqual(commits({"created": True, "before": "0" * length}, head), head)
+        for base, head in [("--all", HEAD), (SHA, "b" * 64), ("0" * 64, HEAD),
+                           (SHA, "a" * 39), (SHA, "b" * 41), (SHA, "x" * 40)]:
+            with self.assertRaises(ValueError):
+                commits({"before": base}, head)
 
     def test_package_cache(self):
         def errors(action, **args):
