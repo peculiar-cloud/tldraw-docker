@@ -1,6 +1,6 @@
 name: Workflow lint
 
-# Local copy of the v4.0 gate. Keep action pins up to date with Renovate.
+# Local copy of the v4.1 gate. Keep action pins up to date with Renovate.
 on:
   workflow_call:
     inputs:
@@ -21,7 +21,8 @@ permissions: {}
 jobs:
   zizmor:
     name: zizmor
-    runs-on: blacksmith-2vcpu-ubuntu-2604
+    # The online verifier needs to resolve both Trivy repositories on GitHub.
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
