@@ -29,7 +29,7 @@ If you expose this publicly, put it behind your own authentication layer, for ex
 
 ## Supply Chain
 
-The project uses pnpm 11 with lockfile verification and explicit build-script approvals. Renovate keeps direct dependencies, GitHub Actions, Docker base images, and tldraw SDK packages current.
+The project pins pnpm in `package.json` and uses lockfile verification and explicit build-script approvals. Renovate keeps direct dependencies, GitHub Actions, Docker base images, and tldraw SDK packages current.
 
 Published images include OCI labels and GitHub provenance attestations. BuildKit registry-attached attestations are intentionally disabled so GHCR displays only the real runtime platforms instead of an extra `unknown/unknown` entry.
 
