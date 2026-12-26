@@ -1,10 +1,8 @@
 # syntax=docker/dockerfile:1.29@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 
-ARG NODE_VERSION=26
-
 # The application and its production dependencies are architecture-independent
 # JavaScript. Run install/build steps natively instead of emulating Node with QEMU.
-FROM --platform=$BUILDPLATFORM node:${NODE_VERSION}-alpine AS build-base
+FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS build-base
 WORKDIR /app
 ENV PNPM_HOME=/pnpm
 ENV PATH="${PNPM_HOME}:${PATH}"
@@ -30,7 +28,7 @@ RUN pnpm install --prod --frozen-lockfile --ignore-scripts && pnpm store prune
 FROM build-base AS runtime-layout
 RUN mkdir -p /runtime/data/assets /runtime/data/rooms
 
-FROM cgr.dev/chainguard/node:latest AS runtime
+FROM cgr.dev/chainguard/node:latest@sha256:707831aeb4f176a0acc04436a846375386fed235be646d51828ba1cce53afa52 AS runtime
 WORKDIR /app
 LABEL org.opencontainers.image.title="TLDraw Docker" \
   org.opencontainers.image.description="Rootless-friendly non-root self-hosted tldraw collaboration server" \
