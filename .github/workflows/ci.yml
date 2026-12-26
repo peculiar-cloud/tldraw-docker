@@ -71,6 +71,9 @@ jobs:
           load: true
           tags: tldraw-docker:ci
 
+      - name: Check the runtime Node major
+        run: test "$(docker run --rm --network none tldraw-docker:ci -p 'parseInt(process.versions.node)')" = "$(cut -d. -f1 .node-version)"
+
       - name: Scan image
         env:
           IMAGE: tldraw-docker:ci

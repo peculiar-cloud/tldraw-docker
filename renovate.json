@@ -64,17 +64,19 @@
       "pinDigests": true
     },
     {
-      "description": "Chainguard images are continuously rebuilt on rolling tags (latest, latest-dev) for CVE patching, and the free tier publishes no version tags. Pinning their digest fights that model: the tag moves faster than the release-age gate, so Renovate force-pushes a fresh digest to the open branch every run and the PR never merges, while the pin holds the base at a stale, unpatched build. Track the rolling tag instead. Must come after the matchDatasources:[docker] rule above, which sets pinDigests:true.",
+      "description": "Let Compose follow rolling Chainguard tags. Keep Dockerfile bases pinned and refreshed.",
+      "matchManagers": ["docker-compose"],
       "matchDatasources": ["docker"],
-      "matchPackageNames": ["/^cgr\\.dev\\/chainguard\\//"],
+      "matchPackageNames": ["cgr.dev/chainguard/**"],
+      "matchCurrentValue": "/^latest(-dev)?$/",
+      "enabled": false,
       "pinDigests": false
     },
     {
-      "description": "A rolling Chainguard tag has no meaningful digest update to raise: the digest changes on every upstream rebuild, so each one would be a fresh PR for a base image the build already picks up automatically.",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["/^cgr\\.dev\\/chainguard\\//"],
-      "matchUpdateTypes": ["digest"],
-      "enabled": false
+      "description": "Review the next Node major when it reaches LTS and the CI baseline changes.",
+      "matchDatasources": ["node-version", "npm", "docker"],
+      "matchDepNames": ["node", "@types/node"],
+      "allowedVersions": "<27"
     },
     {
       "description": "Images under ghcr.io/peculiar-cloud are this org's own CI build outputs on `latest` tags, deployed by watchtower, not third-party dependencies. Renovate has nothing useful to say about them: it cannot read them without registry credentials (producing 'No docker auth found - returning'), and authenticating would only enrol a self-published rolling tag in the same digest churn as the Chainguard rule above. pinDigests is disabled alongside so no @sha256 suffix is left stranded and unrefreshed once the dependency is off.",
