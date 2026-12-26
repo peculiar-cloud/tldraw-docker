@@ -12,10 +12,12 @@ def commits(event, sha):
         base, head = pr["base"]["sha"], pr["head"]["sha"]
     else:
         base, head = event.get("before"), sha
-    if not re.fullmatch("[a-f0-9]{40}", head):
+    # Git uses 40 hex digits for SHA-1 and 64 for SHA-256. Both ends
+    # of the range belong to the same repository.
+    if len(head) not in (40, 64) or not re.fullmatch("[a-f0-9]+", head):
         raise ValueError("invalid event head")
-    if base and base != "0" * 40:
-        if not re.fullmatch("[a-f0-9]{40}", base):
+    if base and base != "0" * len(head):
+        if len(base) != len(head) or not re.fullmatch("[a-f0-9]+", base):
             raise ValueError("invalid event base")
         return f"{base}..{head}"
     if event.get("created"):

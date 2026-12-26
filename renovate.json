@@ -109,6 +109,14 @@
       "groupSlug": "biome"
     },
     {
+      "description": "Keep the npm package and the npm-backed browser image together across managers.",
+      "matchDatasources": ["npm"],
+      "matchDepNames": ["@playwright/test"],
+      "matchUpdateTypes": ["major"],
+      "groupName": "Playwright",
+      "groupSlug": "playwright"
+    },
+    {
       "matchPackageNames": ["typescript", "@types/**"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "TypeScript and declarations",
