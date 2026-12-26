@@ -32,7 +32,7 @@ Renovate keeps pnpm dependencies, GitHub Actions, Docker base images, and Compos
 
 Stable tldraw SDK updates may be automerged after CI passes, including major releases, so matching container tags can be published without a manual release step.
 
-The container jobs use the same checksum-pinned Trivy CLI. Review the Linux
-x64 archive and SHA-256 in `.github/scripts/scan-image.sh` together against
-the upstream release. The build fails if verification fails or the scanner
-finds a fixable critical issue. Both scans must stay enabled.
+Both container jobs use the same Trivy CLI. Review the version and image
+digest in [the scanner Dockerfile](.github/scripts/Dockerfile) against the
+official `aquasec/trivy` release. Buildx exports only the executable. The
+jobs fail on a digest mismatch or a fixable critical vulnerability.
