@@ -27,7 +27,7 @@
   },
   "dependencies": {
     "@fastify/cors": "^11.4.3",
-    "@fastify/static": "^10.1.12",
+    "@fastify/static": "^11.0.0",
     "@fastify/websocket": "^11.3.8",
     "@tldraw/assets": "5.7.0",
     "@tldraw/sync": "5.7.0",
